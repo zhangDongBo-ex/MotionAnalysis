@@ -1,0 +1,889 @@
+{
+  "schema_version": 1,
+  "source_session": "241deff02bd24c969bc32c1b9f79c6b6",
+  "source_sha256": "fe5a4210da43bfbdf0f4168f9972b1c321d294f843b677cc23e5e23a0e31ccac",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "hand": "right",
+  "coordinate_system": "original video pixels; zero-based decoded frame index",
+  "annotator": "Codex visual estimates from original frames without model overlay",
+  "review_status": "NOT_HUMAN_VERIFIED",
+  "limitations": "Earlier model overlays were seen in the preceding review, so this is not a blinded independent benchmark. Shoulder centers are inferred through clothing; elbow centers are partly hidden by a brace; wrist motion blur obscures exact positions. Radii are subjective uncertainty allowances, not statistical confidence intervals. New points were estimated from raw pixel grids before viewing this turn's candidate errors. Prior candidate overlays have been seen, so annotations remain non-blind and not human verified.",
+  "purpose": "Append 18 visual references (12 previously unannotated corrections and 6 adjacent controls). Preserve all 9 v1 references. Freeze v2 before scoring the v1 fusion; any later rule changes are exploratory on known labels.",
+  "joint_indices": {
+    "shoulder": 12,
+    "elbow": 14,
+    "wrist": 16
+  },
+  "frames": [
+    {
+      "frame_index": 86,
+      "t": 1.43333,
+      "split": "boundary_controls",
+      "shoulder": {
+        "xy": [
+          773,
+          504
+        ],
+        "radius_px": 24,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          733,
+          565
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          733,
+          584
+        ],
+        "radius_px": 18,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "boundary_frames"
+      ]
+    },
+    {
+      "frame_index": 87,
+      "t": 1.45,
+      "split": "new_corrections",
+      "shoulder": {
+        "xy": [
+          778,
+          503
+        ],
+        "radius_px": 24,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          741,
+          573
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          730,
+          572
+        ],
+        "radius_px": 18,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "corrected_frames",
+        "boundary_frames"
+      ]
+    },
+    {
+      "frame_index": 88,
+      "t": 1.46667,
+      "split": "new_corrections",
+      "shoulder": {
+        "xy": [
+          781,
+          502
+        ],
+        "radius_px": 24,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          743,
+          579
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          729,
+          565
+        ],
+        "radius_px": 18,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "corrected_frames",
+        "boundary_frames"
+      ]
+    },
+    {
+      "frame_index": 89,
+      "t": 1.48333,
+      "split": "boundary_controls",
+      "shoulder": {
+        "xy": [
+          783,
+          501
+        ],
+        "radius_px": 24,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          746,
+          583
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          731,
+          560
+        ],
+        "radius_px": 18,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "boundary_frames"
+      ]
+    },
+    {
+      "frame_index": 90,
+      "t": 1.5,
+      "split": "control",
+      "shoulder": {
+        "xy": [
+          785,
+          500
+        ],
+        "radius_px": 24,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          745,
+          583
+        ],
+        "radius_px": 12,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          731,
+          561
+        ],
+        "radius_px": 12,
+        "visibility": "blurred"
+      },
+      "groups": []
+    },
+    {
+      "frame_index": 94,
+      "t": 1.56667,
+      "split": "boundary_controls",
+      "shoulder": {
+        "xy": [
+          805,
+          510
+        ],
+        "radius_px": 24,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          778,
+          585
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          726,
+          550
+        ],
+        "radius_px": 18,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "boundary_frames"
+      ]
+    },
+    {
+      "frame_index": 95,
+      "t": 1.58333,
+      "split": "new_corrections",
+      "shoulder": {
+        "xy": [
+          810,
+          510
+        ],
+        "radius_px": 24,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          790,
+          583
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          730,
+          550
+        ],
+        "radius_px": 18,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "corrected_frames",
+        "boundary_frames"
+      ]
+    },
+    {
+      "frame_index": 96,
+      "t": 1.6,
+      "split": "development",
+      "shoulder": {
+        "xy": [
+          815,
+          510
+        ],
+        "radius_px": 24,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          802,
+          582
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          735,
+          549
+        ],
+        "radius_px": 14,
+        "visibility": "blurred"
+      },
+      "groups": [
+        "corrected_frames"
+      ]
+    },
+    {
+      "frame_index": 97,
+      "t": 1.61667,
+      "split": "check",
+      "shoulder": {
+        "xy": [
+          819,
+          510
+        ],
+        "radius_px": 24,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          817,
+          577
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          739,
+          551
+        ],
+        "radius_px": 14,
+        "visibility": "blurred"
+      },
+      "groups": [
+        "corrected_frames"
+      ]
+    },
+    {
+      "frame_index": 98,
+      "t": 1.63333,
+      "split": "development",
+      "shoulder": {
+        "xy": [
+          824,
+          510
+        ],
+        "radius_px": 24,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          831,
+          564
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          746,
+          551
+        ],
+        "radius_px": 16,
+        "visibility": "blurred"
+      },
+      "groups": [
+        "corrected_frames"
+      ]
+    },
+    {
+      "frame_index": 99,
+      "t": 1.65,
+      "split": "check",
+      "shoulder": {
+        "xy": [
+          830,
+          510
+        ],
+        "radius_px": 24,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          846,
+          552
+        ],
+        "radius_px": 16,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          756,
+          548
+        ],
+        "radius_px": 18,
+        "visibility": "blurred"
+      },
+      "groups": [
+        "corrected_frames"
+      ]
+    },
+    {
+      "frame_index": 100,
+      "t": 1.66667,
+      "split": "development",
+      "shoulder": {
+        "xy": [
+          835,
+          510
+        ],
+        "radius_px": 24,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          859,
+          541
+        ],
+        "radius_px": 16,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          773,
+          542
+        ],
+        "radius_px": 20,
+        "visibility": "blurred"
+      },
+      "groups": [
+        "corrected_frames"
+      ]
+    },
+    {
+      "frame_index": 101,
+      "t": 1.68333,
+      "split": "check",
+      "shoulder": {
+        "xy": [
+          840,
+          510
+        ],
+        "radius_px": 24,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          874,
+          532
+        ],
+        "radius_px": 16,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          794,
+          539
+        ],
+        "radius_px": 22,
+        "visibility": "blurred"
+      },
+      "groups": [
+        "corrected_frames"
+      ]
+    },
+    {
+      "frame_index": 102,
+      "t": 1.7,
+      "split": "development",
+      "shoulder": {
+        "xy": [
+          844,
+          510
+        ],
+        "radius_px": 24,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          891,
+          523
+        ],
+        "radius_px": 16,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          813,
+          531
+        ],
+        "radius_px": 22,
+        "visibility": "blurred"
+      },
+      "groups": [
+        "corrected_frames"
+      ]
+    },
+    {
+      "frame_index": 103,
+      "t": 1.71667,
+      "split": "new_corrections",
+      "shoulder": {
+        "xy": [
+          849,
+          511
+        ],
+        "radius_px": 24,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          903,
+          514
+        ],
+        "radius_px": 16,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          826,
+          525
+        ],
+        "radius_px": 24,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "corrected_frames",
+        "boundary_frames"
+      ]
+    },
+    {
+      "frame_index": 104,
+      "t": 1.73333,
+      "split": "boundary_controls",
+      "shoulder": {
+        "xy": [
+          855,
+          515
+        ],
+        "radius_px": 24,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          914,
+          508
+        ],
+        "radius_px": 16,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          859,
+          511
+        ],
+        "radius_px": 24,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "boundary_frames"
+      ]
+    },
+    {
+      "frame_index": 111,
+      "t": 1.85,
+      "split": "control",
+      "shoulder": {
+        "xy": [
+          874,
+          522
+        ],
+        "radius_px": 26,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          970,
+          497
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          1041,
+          441
+        ],
+        "radius_px": 16,
+        "visibility": "blurred"
+      },
+      "groups": []
+    },
+    {
+      "frame_index": 114,
+      "t": 1.9,
+      "split": "boundary_controls",
+      "shoulder": {
+        "xy": [
+          887,
+          529
+        ],
+        "radius_px": 26,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          991,
+          509
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          1035,
+          467
+        ],
+        "radius_px": 18,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "boundary_frames"
+      ]
+    },
+    {
+      "frame_index": 115,
+      "t": 1.91667,
+      "split": "new_corrections",
+      "shoulder": {
+        "xy": [
+          890,
+          531
+        ],
+        "radius_px": 26,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          997,
+          519
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          1036,
+          483
+        ],
+        "radius_px": 18,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "corrected_frames",
+        "boundary_frames"
+      ]
+    },
+    {
+      "frame_index": 116,
+      "t": 1.93333,
+      "split": "new_corrections",
+      "shoulder": {
+        "xy": [
+          893,
+          534
+        ],
+        "radius_px": 26,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          1001,
+          529
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          1038,
+          496
+        ],
+        "radius_px": 18,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "corrected_frames"
+      ]
+    },
+    {
+      "frame_index": 117,
+      "t": 1.95,
+      "split": "new_corrections",
+      "shoulder": {
+        "xy": [
+          895,
+          537
+        ],
+        "radius_px": 26,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          1002,
+          539
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          1035,
+          510
+        ],
+        "radius_px": 18,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "corrected_frames"
+      ]
+    },
+    {
+      "frame_index": 118,
+      "t": 1.96667,
+      "split": "new_corrections",
+      "shoulder": {
+        "xy": [
+          898,
+          540
+        ],
+        "radius_px": 26,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          1002,
+          548
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          1031,
+          524
+        ],
+        "radius_px": 18,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "corrected_frames"
+      ]
+    },
+    {
+      "frame_index": 119,
+      "t": 1.98333,
+      "split": "new_corrections",
+      "shoulder": {
+        "xy": [
+          900,
+          544
+        ],
+        "radius_px": 26,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          1001,
+          558
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          1023,
+          536
+        ],
+        "radius_px": 18,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "corrected_frames"
+      ]
+    },
+    {
+      "frame_index": 120,
+      "t": 2.0,
+      "split": "new_corrections",
+      "shoulder": {
+        "xy": [
+          902,
+          547
+        ],
+        "radius_px": 26,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          997,
+          567
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          1018,
+          546
+        ],
+        "radius_px": 18,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "corrected_frames"
+      ]
+    },
+    {
+      "frame_index": 121,
+      "t": 2.01667,
+      "split": "new_corrections",
+      "shoulder": {
+        "xy": [
+          904,
+          550
+        ],
+        "radius_px": 26,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          993,
+          576
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          1013,
+          559
+        ],
+        "radius_px": 18,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "corrected_frames"
+      ]
+    },
+    {
+      "frame_index": 122,
+      "t": 2.03333,
+      "split": "new_corrections",
+      "shoulder": {
+        "xy": [
+          906,
+          553
+        ],
+        "radius_px": 26,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          989,
+          584
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          1007,
+          567
+        ],
+        "radius_px": 18,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "corrected_frames",
+        "boundary_frames"
+      ]
+    },
+    {
+      "frame_index": 123,
+      "t": 2.05,
+      "split": "boundary_controls",
+      "shoulder": {
+        "xy": [
+          908,
+          556
+        ],
+        "radius_px": 26,
+        "visibility": "inferred_clothing"
+      },
+      "elbow": {
+        "xy": [
+          985,
+          592
+        ],
+        "radius_px": 14,
+        "visibility": "brace_partial"
+      },
+      "wrist": {
+        "xy": [
+          1000,
+          576
+        ],
+        "radius_px": 18,
+        "visibility": "motion_blur_or_foreshortening"
+      },
+      "groups": [
+        "boundary_frames"
+      ]
+    }
+  ],
+  "revision": "v2-boundary-review",
+  "parent_annotation_sha256": "0ca47089f76d28548006a6008528e99b0ad812a3f9b1ee54b853d657ee3e6741"
+}

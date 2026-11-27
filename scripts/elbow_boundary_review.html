@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>右肘边界复核 · 13 张原图</title>
+<style>body{max-width:1000px;margin:24px auto;padding:0 18px;font:16px/1.7 system-ui,sans-serif;color:#25323a;background:#f5f4f0}button,input{font:inherit;padding:8px;margin:4px}button{cursor:pointer}button:disabled{cursor:default;opacity:.4}canvas{display:block;max-width:100%;height:auto;background:#222;cursor:crosshair}#status{min-height:28px}.note{border-left:3px solid #9e784b;padding:8px 14px;background:#fff}progress{width:160px}#message{min-height:30px}</style>
+<h1>右肘边界复核</h1>
+<p>共 13 张新帧，只标<strong>抬起的持拍右臂的肘关节中心</strong>。点击你判断的上臂与前臂连接中心，不是肘尖或手臂轮廓边缘。无需判断动作是否标准。</p>
+<p class="note">看不清或被挡住就选“不确定”或“遮挡”，不要猜。画面不显示模型预测点。原先的两张标注已保留，无需重做。这里只记录你的图像判断，不代表教练认证。</p>
+<div><button id="prev">上一张</button><span id="position"></span><button id="next">下一张</button><button id="view">切换全图 / 局部</button></div>
+<p><progress id="progress" max="13" value="0"></progress> <span id="done"></span></p>
+<canvas id="canvas" width="650" height="700" aria-label="点击标注抬起的持拍右臂肘关节中心"></canvas>
+<div><button data-state="occluded">遮挡</button><button data-state="uncertain">不确定</button><button data-state="unreviewed">清除本张</button></div>
+<p id="status" role="status"></p><label>复核者姓名<input id="name" autocomplete="name"></label>
+<p><label><input id="attest" type="checkbox">由我本人根据原图确认；无法确定的位置没有猜测。</label></p>
+<button id="draft">导出草稿</button><button id="export">导出复核结果</button>
+<p>可分次完成：离开前导出草稿，下次在此导入后继续。</p>
+<label>导入本包草稿或复核结果 <input id="import" type="file" accept="application/json,.json"></label>
+<p id="message" role="status"></p>
+<script>
+const packet=__PACKET_DATA__;
+let state=structuredClone(packet),index=0,full=false,img=null,ready=false,token=0,dirty=false;
+const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d');
+function rect(){const f=state.frames[index];return full?[0,0,f.width,f.height]:[250,650,900,1350]}
+function paint(){
+ const f=state.frames[index],names={unreviewed:'待复核',visible:'已定位',occluded:'遮挡',uncertain:'不确定'};
+ $('position').textContent=`${index+1} / ${state.frames.length} · 原视频 ${f.source_t.toFixed(3)} 秒`;
+ $('prev').disabled=index===0;$('next').disabled=index===state.frames.length-1;
+ const done=state.frames.filter(f=>f.status!=='unreviewed').length;$('progress').value=done;$('done').textContent=`已处理 ${done} / ${state.frames.length}`;
+ $('status').textContent=ready?names[f.status]+(f.xy?` · 原图坐标 (${f.xy[0]}, ${f.xy[1]})`:''):'正在读取原图…';
+ if(!ready){ctx.clearRect(0,0,canvas.width,canvas.height);return}
+ const [x0,y0,x1,y1]=rect();canvas.width=x1-x0;canvas.height=y1-y0;
+ ctx.drawImage(img,x0,y0,canvas.width,canvas.height,0,0,canvas.width,canvas.height);
+ if(f.xy){ctx.beginPath();ctx.arc(f.xy[0]-x0,f.xy[1]-y0,6,0,Math.PI*2);ctx.strokeStyle='#e64b36';ctx.lineWidth=2;ctx.stroke()}
+}
+function load(){ready=false;paint();const current=++token,next=new Image();next.onload=()=>{if(current!==token)return;img=next;ready=true;paint()};next.onerror=()=>{if(current===token)$('message').textContent='图片读取失败，请保留整个文件夹后重新打开。'};next.src=state.frames[index].image}
+function changed(){dirty=true;state.human_attestation=false;$('attest').checked=false;$('message').textContent='有未导出的修改。';paint()}
+canvas.addEventListener('click',e=>{if(!ready)return;const b=canvas.getBoundingClientRect(),[x0,y0]=rect(),f=state.frames[index];const x=x0+(e.clientX-b.left)*canvas.width/b.width,y=y0+(e.clientY-b.top)*canvas.height/b.height;if(x<0||x>=f.width||y<0||y>=f.height)return;f.xy=[Math.min(f.width-.1,Math.round(x*10)/10),Math.min(f.height-.1,Math.round(y*10)/10)];f.status='visible';changed()});
+document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>{state.frames[index].xy=null;state.frames[index].status=b.dataset.state;changed()});
+$('prev').onclick=()=>{index=Math.max(0,index-1);load()};$('next').onclick=()=>{index=Math.min(state.frames.length-1,index+1);load()};$('view').onclick=()=>{full=!full;paint()};$('name').oninput=changed;
+function validateImport(data){
+ for(const k of ['schema','packet_id','joint_id','joint_name','source_url','source_sha256','selection_manifest_sha256'])if(data[k]!==packet[k])throw Error('不是本次复核包：'+k);
+ if(!Array.isArray(data.frames)||data.frames.length!==packet.frames.length)throw Error('帧数不匹配');
+ data.frames.forEach((f,i)=>{const original=packet.frames[i];for(const k of ['index','source_t','image','image_sha256','width','height'])if(f[k]!==original[k])throw Error('帧信息不匹配');
+  if(!['unreviewed','visible','occluded','uncertain'].includes(f.status))throw Error('未知标注状态');
+  if(f.status==='visible'){if(!Array.isArray(f.xy)||f.xy.length!==2||!f.xy.every(v=>typeof v==='number'&&Number.isFinite(v))||f.xy[0]<0||f.xy[0]>=f.width||f.xy[1]<0||f.xy[1]>=f.height)throw Error('坐标无效')}
+  else if(f.xy!==null)throw Error('不可见点不应有坐标');
+ });
+}
+$('import').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());validateImport(data);if(dirty&&!confirm('当前有未导出的修改，确定用导入文件替换吗？'))return;state=structuredClone(packet);state.frames.forEach((f,i)=>{f.xy=data.frames[i].xy;f.status=data.frames[i].status});$('name').value=typeof data.reviewer?.name==='string'?data.reviewer.name:'';$('attest').checked=false;index=Math.max(0,state.frames.findIndex(f=>f.status==='unreviewed'));dirty=false;load();$('message').textContent='已恢复标注；导出完成结果前请重新勾选本人确认。'}catch(error){$('message').textContent='导入失败：'+error.message}finally{e.target.value=''}};
+function save(complete){
+ const name=$('name').value.trim();
+ if(complete&&(!name||!$('attest').checked||state.frames.some(f=>f.status==='unreviewed'))){$('message').textContent='请处理全部 13 张图（可选不确定），填写姓名并勾选本人确认。';return}
+ const output=structuredClone(state);output.status=complete?'HUMAN_REVIEWED':'DRAFT';output.human_attestation=complete;output.reviewer={name,kind:'human',reviewed_at:complete?new Date().toISOString():null,qualification_verified:false};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(output,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=complete?'side-elbow-boundary-human-review.json':'side-elbow-boundary-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);dirty=false;$('message').textContent='已请求下载，请确认 JSON 文件已保存。';
+}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+$('draft').onclick=()=>save(false);$('export').onclick=()=>save(true);load();
+</script></html>

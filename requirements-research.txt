@@ -1,0 +1,5 @@
+# Optional RTMW experiment only. Use --no-deps --target data/research-python
+# with the existing project environment; do not replace its NumPy/OpenCV stack.
+rtmlib==0.0.16
+onnxruntime==1.32.0
+tqdm==4.70.1

@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>右肘复核 · 两张原图</title>
+<style>body{max-width:1000px;margin:24px auto;padding:0 18px;font:16px/1.7 system-ui,sans-serif;color:#25323a;background:#f5f4f0}button,input{font:inherit;padding:8px;margin:4px}button{cursor:pointer}canvas{display:block;max-width:100%;height:auto;background:#222;cursor:crosshair}#status{min-height:28px}a{color:#185b83}</style>
+<h1>右肘复核 · 仅两张原图</h1>
+<p>只确认<strong>抬起的持拍手臂的肘关节中心</strong>，不需要判断动作是否标准。能确认时点击一次；看不清就选“遮挡”或“不确定”。页面没有模型答案。</p>
+<p>请由实际复核者操作。结果只覆盖这两个点，不代表教练认证或整体识别准确率。关闭页面前请导出保存。</p>
+<div><button id="prev">上一张</button><span id="position"></span><button id="next">下一张</button><button id="view">切换全图 / 局部</button></div>
+<canvas id="canvas" width="650" height="700" aria-label="点击标注抬起的右臂肘关节中心"></canvas>
+<div><button data-state="occluded">遮挡</button><button data-state="uncertain">不确定</button><button data-state="unreviewed">清除</button></div>
+<p id="status" role="status"></p><label>复核者姓名<input id="name" autocomplete="name"></label>
+<p><label><input id="attest" type="checkbox">由我本人根据原图确认；无法确定的位置没有猜测。</label></p>
+<button id="draft">导出草稿</button><button id="export">导出复核结果</button><p id="message" role="status"></p>
+<script>
+const packet=__PACKET_DATA__;
+const state=structuredClone(packet), $=id=>document.getElementById(id);
+const canvas=$('canvas'),ctx=canvas.getContext('2d');
+let index=0,full=false,img=null,ready=false,token=0;
+function rect(){return full?[0,0,1080,1920]:[250,650,900,1350]}
+function paint(){
+ if(!ready)return;const [x0,y0,x1,y1]=rect();canvas.width=x1-x0;canvas.height=y1-y0;
+ ctx.drawImage(img,x0,y0,canvas.width,canvas.height,0,0,canvas.width,canvas.height);
+ const f=state.frames[index];if(f.xy){ctx.beginPath();ctx.arc(f.xy[0]-x0,f.xy[1]-y0,6,0,Math.PI*2);ctx.strokeStyle='#e64b36';ctx.lineWidth=3;ctx.stroke()}
+ const names={unreviewed:'待复核',visible:'已定位',occluded:'遮挡',uncertain:'不确定'};
+ $('position').textContent=`${index+1} / 2 · 原视频 ${f.source_t.toFixed(3)} 秒`;
+ $('status').textContent=names[f.status]+(f.xy?` · 原图坐标 (${f.xy[0]}, ${f.xy[1]})`:'');
+}
+function load(){ready=false;const current=++token;const next=new Image();next.onload=()=>{if(current!==token)return;img=next;ready=true;paint()};next.onerror=()=>{$('message').textContent='图片读取失败，请保留整个文件夹后重新打开。'};next.src=state.frames[index].image}
+function changed(){state.human_attestation=false;$('attest').checked=false;$('message').textContent='有未导出的修改。';paint()}
+canvas.addEventListener('click',e=>{if(!ready)return;const b=canvas.getBoundingClientRect(),[x0,y0]=rect();const x=x0+(e.clientX-b.left)*canvas.width/b.width,y=y0+(e.clientY-b.top)*canvas.height/b.height;if(x<0||x>=1080||y<0||y>=1920)return;state.frames[index].xy=[Math.round(x*10)/10,Math.round(y*10)/10];state.frames[index].status='visible';changed()});
+document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>{state.frames[index].xy=null;state.frames[index].status=b.dataset.state;changed()});
+$('prev').onclick=()=>{index=Math.max(0,index-1);load()};$('next').onclick=()=>{index=Math.min(1,index+1);load()};$('view').onclick=()=>{full=!full;paint()};$('name').oninput=()=>{$('attest').checked=false};
+function save(complete){
+ const name=$('name').value.trim();
+ if(complete&&(!name||!$('attest').checked||state.frames.some(f=>f.status==='unreviewed'))){$('message').textContent='请处理两张图（可选不确定），填写姓名并勾选本人确认。';return}
+ const output=structuredClone(state);output.status=complete?'HUMAN_REVIEWED':'DRAFT';output.human_attestation=complete;output.reviewer={name,kind:'human',reviewed_at:complete?new Date().toISOString():null,qualification_verified:false};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(output,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=complete?'side-elbow-human-review.json':'side-elbow-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('message').textContent='已请求下载，请保留导出的 JSON 文件。';
+}
+$('draft').onclick=()=>save(false);$('export').onclick=()=>save(true);load();
+</script></html>

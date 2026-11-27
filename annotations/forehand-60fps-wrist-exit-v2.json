@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "source_session": "241deff02bd24c969bc32c1b9f79c6b6",
+  "source_sha256": "fe5a4210da43bfbdf0f4168f9972b1c321d294f843b677cc23e5e23a0e31ccac",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "hand": "right",
+  "coordinate_system": "original video pixels; zero-based decoded frame index",
+  "review_status": "NOT_HUMAN_VERIFIED",
+  "annotator": "Codex visual estimate on original pixel grids",
+  "purpose": "Preserve both v1 wrist references; append the re-entry neighbour for a short temporal estimate audit. Not used by inference.",
+  "limitations": "Non-blind: model coordinates were already inspected. Strong motion blur; radius 28 px is subjective uncertainty, not a confidence interval. Added after fixing association rules, not used by inference. Left wrist has no quantitative reference. Frame 107: wrist visually inferred through hand overlap and blur; radius 32 px. Rules fixed before adding this reference.",
+  "joint_indices": {
+    "wrist": 16
+  },
+  "frames": [
+    {
+      "frame_index": 105,
+      "t": 1.75,
+      "split": "wrist_exit_review",
+      "wrist": {
+        "xy": [
+          894,
+          499
+        ],
+        "radius_px": 28,
+        "visibility": "strong_motion_blur"
+      }
+    },
+    {
+      "frame_index": 106,
+      "t": 1.76667,
+      "split": "wrist_exit_review",
+      "wrist": {
+        "xy": [
+          932,
+          485
+        ],
+        "radius_px": 28,
+        "visibility": "strong_motion_blur_hand_overlap"
+      }
+    },
+    {
+      "frame_index": 107,
+      "t": 1.78333,
+      "split": "wrist_reentry_review",
+      "wrist": {
+        "xy": [
+          965,
+          475
+        ],
+        "radius_px": 32,
+        "visibility": "hand_overlap_motion_blur_inferred"
+      }
+    }
+  ],
+  "parent_sha256": "77a3b2d9836b33a429828df240aa8d50217c8df533144b7d4702055f912dc40a"
+}

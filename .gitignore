@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+data/
+models/
+.sites-runtime/
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo

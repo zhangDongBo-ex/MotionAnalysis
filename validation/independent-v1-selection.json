@@ -1,0 +1,57 @@
+{
+  "id": "independent-v1",
+  "selection_stage": "raw-video-only; before model inference",
+  "excluded_candidates": [
+    {"source_id": "HvAOMnoT3zQ", "reason": "Inspected 0-35s and 60-90s; mixed smash/clear montage and talking, no confidently identified continuous standard clear selected. 30fps compatibility remains untested."},
+    {"source_id": "nOYz-R7Mm94", "reason": "Public source unavailable during download."}
+  ],
+  "limitations": [
+    "Three unseen source videos, not three confirmed real-time standard overhead-clear trials.",
+    "Source-disjoint from local development; model pretraining exposure is unknown.",
+    "Published fps is not verified camera acquisition fps or proof of original playback speed.",
+    "Clips are tutorial demonstrations; human action and visibility confirmation is pending.",
+    "No left-handed player; no retained 30fps sample; no guarantee of close-hand identity failure coverage."
+  ],
+  "clips": [
+    {
+      "id": "exercises-60", "source_id": "4rSFXhfP_Zc",
+      "url": "https://www.youtube.com/watch?v=4rSFXhfP_Zc",
+      "title": "How To Do a Forehand Clear - BADMINTON TECHNIQUE #59",
+      "creator": "Badminton Exercises",
+      "input": "data/qa/independent-v1/source/exercises-intro.mp4",
+      "info": "data/qa/independent-v1/source/exercises.info.json",
+      "input_source_start": 0, "start_frame": 0, "end_frame_exclusive": 168,
+      "fps": 60, "roi": [0.08, 0.08, 0.53, 1.0], "hand": "right",
+      "anchor": 1.8, "critical_window": [1.6, 2.1],
+      "category": "forehand_clear_tutorial", "view": "side-oblique, full body",
+      "conditions": "Blue outfit. Intro title overlaps portions of the image; preserve this first complete action. Shuttle contact is not human-confirmed.",
+      "speed_status": "published cadence preserved; acquisition fps and playback speed unverified"
+    },
+    {
+      "id": "famly-50", "source_id": "vqZ7A9mp1ds",
+      "url": "https://www.youtube.com/watch?v=vqZ7A9mp1ds",
+      "title": "Perfect Badminton Clear - 6 Basic Steps", "creator": "Badminton Famly",
+      "input": "data/qa/independent-v1/source/famly-intro.mp4",
+      "info": "data/qa/independent-v1/source/famly.info.json",
+      "input_source_start": 0, "start_frame": 260, "end_frame_exclusive": 420,
+      "fps": 50, "roi": [0.78, 0.30, 1.0, 0.90], "hand": "right",
+      "anchor": 1.88, "critical_window": [1.64, 2.24],
+      "category": "forehand_clear_small_subject_stress", "view": "wide side court, athlete on far right",
+      "conditions": "Small athlete near right edge, some arm extension may leave image; other player excluded by preselected ROI. Arrow overlays and lens distortion retained.",
+      "speed_status": "published cadence preserved; acquisition fps and playback speed unverified"
+    },
+    {
+      "id": "shuttle-60", "source_id": "uvAh2d7T4Ao",
+      "url": "https://www.youtube.com/watch?v=uvAh2d7T4Ao",
+      "title": "Learn The Late Forehand Clear - Badminton Tutorial", "creator": "Shuttle Life",
+      "input": "data/qa/independent-v1/source/shuttle-intro.mp4",
+      "info": "data/qa/independent-v1/source/shuttle-intro.info.json",
+      "input_source_start": 0, "start_frame": 0, "end_frame_exclusive": 96,
+      "fps": 60, "roi": [0.08, 0.12, 0.60, 1.0], "hand": "right",
+      "anchor": 0.7, "critical_window": [0.4, 1.0],
+      "category": "late_forehand_clear_demonstration_stress", "view": "side-oblique, full body",
+      "conditions": "Late defensive clear demonstration, low contact; shuttle/contact and actual playback speed unconfirmed. Not pooled as a standard overhead-clear technique trial.",
+      "speed_status": "published cadence preserved; acquisition fps and playback speed unverified, possible slowed demonstration"
+    }
+  ]
+}

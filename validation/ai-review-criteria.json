@@ -1,0 +1,49 @@
+{
+  "id": "forehand-clear-ai-triage-v1",
+  "created_date": "2026-11-26",
+  "status": "AI_ASSISTED_NOT_COACH_CERTIFIED",
+  "sources": [
+    {
+      "id": "BWF-ST-2021",
+      "title": "BWF Shuttle Time Schools Badminton Teachers' Manual",
+      "publisher": "Badminton World Federation; hosted by Badminton Australia",
+      "edition": "Second edition, February 2021",
+      "locator": "Printed pp. 70–71; PDF pp. 74–75, Forehand Overhead Clear",
+      "url": "https://www.badminton.org.au/wp-content/uploads/2022/11/1.-BWF-ST-Teachers-Manual_Inclusivity_ENGLISH.pdf",
+      "authority_type": "official_coaching_education",
+      "use": "准备、引拍、前挥、随挥的教学观察线索；高远球击球点在持拍肩上方、略靠前。",
+      "limit": "教学参照，不是该项目获得 BWF 认证，也不是每帧统一角度阈值。"
+    },
+    {
+      "id": "TSAI-2008",
+      "title": "Biomechanical Analysis of Different Badminton Forehand Overhead Strokes of Taiwan Elite Female Players",
+      "authors": "Chien-Lu Tsai, Yin-Chang Hsueh, Kuang-Min Pan, Shaw-Shiun Chang",
+      "publisher": "ISBS Conference 2008 proceedings",
+      "url": "https://ojs.ub.uni-konstanz.de/cpa/article/download/1997/1865/0",
+      "authority_type": "primary_badminton_biomechanics_research",
+      "use": "7 名精英女运动员的多相机三维研究支持区分不同头顶击球和上臂轴向转动；仅靠肘角不能描述完整动作。",
+      "limit": "小样本三维实验；不把实验均值变成单目二维视频的及格线，不据此估算力量或伤病。"
+    },
+    {
+      "id": "WADE-2023",
+      "title": "Examination of 2D frontal and sagittal markerless motion capture: Implications for markerless applications",
+      "authors": "Logan Wade et al.",
+      "publisher": "PLOS ONE, 2023, DOI 10.1371/journal.pone.0293917",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0293917",
+      "authority_type": "primary_measurement_validation_research",
+      "use": "区分可见与被遮挡关节点，保留关节中心定义和定位不确定性；预测点存在不等于观测可靠。",
+      "limit": "研究为步行和 OpenPose；只借鉴验证方法，不把其误差数值移植为羽毛球或 MediaPipe 的性能。"
+    }
+  ],
+  "criteria": [
+    {"id": "R1", "name": "先检查画面证据", "sources": ["WADE-2023"], "application": "遮挡、拖影、标题覆盖、出画或像素不足时保留不确定，不凭骨架顺滑认定坐标准确。", "origin": "research-informed project review policy"},
+    {"id": "R2", "name": "确认身体侧别与关节中心", "sources": ["WADE-2023"], "application": "按运动员自身左右，从肩沿上臂、肘、前臂追到手腕；袖口、球拍握柄、皮肤轮廓不直接等同关节中心。衣物覆盖的肩中心需额外确认。", "origin": "project operational convention, not an externally certified landmark protocol"},
+    {"id": "R3", "name": "按阶段观察协同", "sources": ["BWF-ST-2021", "TSAI-2008"], "application": "结合侧身准备、非持拍臂抬起与回收、持拍上臂前上方运动、前挥及随挥判断阶段；不设置固定的 90°/180°合格线。", "origin": "coaching cues adapted for visual triage"},
+    {"id": "R4", "name": "区分二维投影与真实运动", "sources": ["TSAI-2008", "WADE-2023"], "application": "身体转动或手臂朝向镜头会改变二维投影长度；短暂缩短不能单独判骨长异常。单目关节点不证明肩内旋角、真实关节活动度或发力大小。", "origin": "geometric limitation and research-informed interpretation"},
+    {"id": "R5", "name": "两手接近时核查身份", "sources": ["WADE-2023"], "application": "结合当前画面的前臂连接、握拍手、遮挡顺序检查身份。时序连续性和人体结构合理性只能支持候选，不能恢复不可见的真实腕点。", "origin": "project review policy; no externally validated numerical threshold"},
+    {"id": "R6", "name": "击球时刻需要实球证据", "sources": ["BWF-ST-2021"], "application": "腕点最高或程序 anchor 不是实球接触证据；未明确看见球拍与球接触时只标击球附近候选窗口。", "origin": "project evidence policy"},
+    {"id": "R7", "name": "动作类型与适用范围", "sources": ["BWF-ST-2021"], "application": "晚点防守演示不套用常规头顶高远球的击球位置评价；发布帧率不能证明原速。", "origin": "project scope control informed by shot-specific coaching cues"}
+  ],
+  "coach_review": {"status": "PENDING", "name": null, "qualification": null, "qualification_verified": false, "reviewed_at": null, "opinion": null},
+  "not_supported": ["真人专业教练已复核", "权威机构为本项目背书", "符合人体力学即可当作精确真值", "由二维视频诊断伤病或测定关节负荷"]
+}

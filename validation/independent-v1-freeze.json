@@ -1,0 +1,87 @@
+{
+  "id": "independent-v1",
+  "created_utc": "2026-11-26T07:27:58.567525+00:00",
+  "code_sha256": {
+    "backend/pose.py": "b038bf5e1134e57a4cc95e63184649474dc6d424416e281b85bd1b62c41555fb",
+    "backend/refinement.py": "b14936246b0434e67810cb2fe9c993759b60b97f149e80c2115c622a5b2d2d11",
+    "backend/wrist_refinement.py": "bf7d1fa6d31ffc5c1811bb120f0931eaadb097a93cd35fbf4a771e744e47ca1d",
+    "backend/wrist_observation.py": "2b2bf6212ea9e29f1460a2be3b0cc8fe7a4ec6ed4bcfd0772a4bf2235596d95c",
+    "backend/quality.py": "1e99854d125c50595672ffbd5f419ee526678fc6d546b7e8c730e54f6b33d47f",
+    "backend/metrics.py": "e5a13a2ca92e2b317c49854bd06ef92e9a969145a223a56c15e6665ea60cd8ea",
+    "scripts/inspect_rtmw_candidates.py": "ddfb002abe55b7673d2baf828cba9f58104654a75de66d55eed8648a528fb509"
+  },
+  "model_sha256": {
+    "models/pose_landmarker_heavy.task": "64437af838a65d18e5ba7a0d39b465540069bc8aae8308de3e318aad31fcbc7b",
+    "models/rtmw-x-384.onnx": "bd033156e5104c4f5d2edfe0453e02661e30a2f3da453ec93c8764d561b83054"
+  },
+  "rules": {
+    "elbow_legacy": {
+      "min_speed_torso_per_second": 2.0,
+      "min_alignment": 0.8,
+      "min_disagreement_torso": 0.05,
+      "max_disagreement_torso": 0.35,
+      "min_length_ratio": 0.65,
+      "max_length_ratio": 1.35,
+      "max_neighbor_seconds": 0.1,
+      "transition_seconds": 0.03333333333333333
+    },
+    "elbow_burst": {
+      "min_speed_torso_per_second": 2.0,
+      "min_alignment": 0.8,
+      "min_disagreement_torso": 0.05,
+      "max_disagreement_torso": 0.35,
+      "min_length_ratio": 0.65,
+      "max_length_ratio": 1.35,
+      "max_neighbor_seconds": 0.1,
+      "transition_seconds": 0.05,
+      "policy": "burst-v2",
+      "min_burst_speed_torso_per_second": 6.0,
+      "min_burst_support_seconds": 0.03333333333333333,
+      "max_correction_step_fraction": 0.5
+    },
+    "wrist_identity": {
+      "policy": "reciprocal-wrists-v1",
+      "start_confidence": 0.8,
+      "min_separation_torso": 0.45,
+      "min_direct_step_torso": 0.5,
+      "max_cross_step_torso": 0.45,
+      "start_cost_ratio": 0.35,
+      "continue_cost_ratio": 0.7,
+      "max_neighbor_seconds": 0.05,
+      "max_repair_seconds": 0.15
+    },
+    "image_observation": {
+      "policy": "rtmw-wrist-observation-v3",
+      "min_simcc_peak": 2.5,
+      "min_wrist_separation_torso": 0.08,
+      "max_wrist_root_distance_torso": 0.06,
+      "max_transform_spread_torso": 0.1,
+      "max_body_disagreement_torso": 0.25,
+      "max_wrist_change_torso": 0.5,
+      "max_forearm_torso": 1.2,
+      "max_source_gap_seconds": 0.025
+    }
+  },
+  "versions": {
+    "mediapipe": "0.10.35",
+    "numpy": "2.5.5",
+    "opencv-contrib-python": "5.1.0.95"
+  },
+  "excluded_development_source_ids": [
+    "afab8tPQM98",
+    "xRv1JLg4NMM",
+    "S2brZPqx288"
+  ],
+  "reference_status": "PENDING_HUMAN_REVIEW",
+  "protocol": {
+    "target_sources": 3,
+    "target_clips": 3,
+    "sample_selection": "source-disjoint; raw-image review only before inference; include first suitable continuous forehand overhead clear in selected source",
+    "keep_failures": true,
+    "tuning_allowed": false,
+    "no_confidence_as_accuracy": true,
+    "fps": "native published frame cadence; no upsampling",
+    "review_selection": "fixed time grid plus all changed frames and adjacent boundary frames",
+    "human_gate": "No accuracy or promotion decision until actual reviewer confirms labels; unidentified anatomy remains unlabelled"
+  }
+}

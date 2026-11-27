@@ -1,0 +1,40 @@
+{
+  "status": "VERIFIED",
+  "date": "2026-11-27",
+  "scope": "Read-only local workbench experiment preview; frozen production inference and prior QA artifacts unchanged",
+  "build": "npm run build passed",
+  "frontend_tests": 19,
+  "backend_tests": 21,
+  "browser_checks": [
+    "entry opens without import or inference",
+    "baseline/V4/V5 switches on the same video frame",
+    "frame76 shows 25.71 / 24.83 / 22.57 px human reference distances",
+    "V5 frame77 flash hides skeleton; archived V4 stays available with warning",
+    "frame92 stays unavailable with recovery reason",
+    "frame75 playback at 0.5x crosses into gap; frame76 exact seek confirmed at 2.534329s",
+    "human label absent on unlabelled frames",
+    "angle/wrist summaries remain empty",
+    "returns to normal workbench",
+    "809px viewport has no horizontal overflow; inspector reflows below video",
+    "no browser console errors"
+  ],
+  "limits": [
+    "Only frozen side-arm sample is wired to preview",
+    "No professional annotation authority claim",
+    "All experiment measurements withheld, not promoted",
+    "No independent accuracy validation in this UI change"
+  ],
+  "files_sha256": {
+    "backend/experiment_preview.py": "2a059bc466878e5b50b19f4c37b0b7aad142895c24405b121cf893e2e485a513",
+    "backend/app.py": "8d0938d3d36f6e082a159717994b2b958fa34b65523085a2ee27cca45237c5e9",
+    "src/experiment.ts": "207569610b75ba6099479180867f94aff36f1ab179dd5adb52f075260427bbcb",
+    "src/ExperimentWorkbench.tsx": "16338601d5a6136cf8c98d24a8e6264d5e5cc8e840dc4a1444027effb9ed6ca7",
+    "src/Player.tsx": "1700c8371cfaee920ca90d8c524347ba86be8fdad2036ac74953a65251dc9e17",
+    "src/App.tsx": "34153ce2e8ce1cc4659b181f6779efab3f5193430f2f9be34c3cc5b7601a036c",
+    "src/Workbench.tsx": "a42ba726136bce379eaebe456fb5e5e4b694b878377c320db0c146e6149e452a",
+    "src/styles.css": "5e5e51c451c02ce0179ee4f2ffd6fdf660c3486bf346e0141ee766efbbea2fd2",
+    "tests/experiment.test.ts": "f0442f72525f3f5e126cac4857e958694ee6d9ac36265b0e56597940df982c0b",
+    "tests/test_experiment_preview.py": "98f3bea585d273dcec793985f4ab3862d35dd26a06e2df34c56babe67cc2e97e",
+    "README.md": "14588da54113bc5aa6e21d9a311a1b1b46277da94c64eac6419d1bdf5c9be0a9"
+  }
+}

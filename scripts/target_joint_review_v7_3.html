@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>独立样本 · 人工复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4f5;color:#18252d;font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif}header{padding:14px 22px;background:#182c36;color:#fff;display:flex;gap:20px;align-items:center}header strong{font-size:19px}header span{color:#c4d6df}main{display:grid;grid-template-columns:minmax(560px,1fr) 330px;gap:16px;padding:16px}.panel{background:#fff;border:1px solid #d5dce0;border-radius:6px;padding:14px;margin-bottom:12px}button,select,input,textarea{font:inherit;border:1px solid #b7c4cb;border-radius:4px;padding:7px;background:#fff;color:#18252d}button{cursor:pointer}button:hover{background:#eef4f6}button.active{background:#175e78;color:#fff;border-color:#175e78}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row+ .row{margin-top:10px}label{display:block;margin:8px 0}select{max-width:100%}button.primary{background:#175e78;color:#fff}canvas{display:block;width:100%;height:auto;cursor:crosshair;background:#202b30}#canvasBox{position:relative}#loading{padding:24px}#hint{min-height:24px;color:#8b4b0d}#jointButtons{display:grid;grid-template-columns:1fr 1fr;gap:7px}#jointButtons button{font-size:13px;text-align:left}.muted{color:#536773;font-size:12px}.status{font-variant-numeric:tabular-nums}video{display:block;width:100%;max-height:300px;background:#151e24}input[type=text],textarea{width:100%}input[type=number]{width:80px}h2{font-size:15px;margin:0 0 10px}details summary{cursor:pointer}a{color:#175e78}#note{height:60px}#saveStatus{font-size:12px}#frameInfo{font-variant-numeric:tabular-nums}@media(max-width:1000px){main{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:12px}}@media(max-width:650px){aside{display:block}main{padding:8px}header{display:block}}
+</style>
+<header><strong id="packetTitle">关节边界 · 人工复核</strong><span id="packetCount"></span></header>
+<main><section>
+ <div class="panel"><div class="row"><select id="clipSelect" aria-label="视频"></select><select id="groupSelect" aria-label="复核分组"></select><button id="prev">← 上一帧</button><button id="next">下一帧 →</button><button id="nextBlank">下一个未完成</button></div>
+ <div class="row"><span id="frameInfo"></span><select id="view" aria-label="显示范围"><option value="roi">人物范围</option><option value="full">全画面</option></select><span class="muted">左右指运动员自身左右；点击记录源图像坐标</span></div></div>
+ <div class="panel"><div id="canvasBox"><canvas id="canvas" width="960" height="540" aria-label="点击原图标注当前关节"></canvas><div id="loading" hidden>正在读取原图…</div></div><div id="hint" role="status"></div><div class="muted" id="coordinates"></div></div>
+ <details class="panel"><summary>前后连续原图（仅作上下文，不增加待标点）</summary><p class="muted">点击缩略图查看全分辨率原图。这里只帮助确认侧别和动作；位置是否可辨仍以当前标注帧为准。</p><div id="contextFrames" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px"></div></details>
+ <details class="panel" open><summary>连续原片参考（标注以当前大图静态帧为准）</summary><video id="video" controls preload="metadata"></video><div class="row"><button id="seek">定位到当前帧</button><select id="speed" aria-label="播放速度"><option value="1">1 倍</option><option value="0.5">0.5 倍</option><option value="0.25">0.25 倍</option></select><a id="source" target="_blank" rel="noreferrer">来源教学视频</a></div></details>
+</section><aside>
+ <div class="panel"><h2>1 · 本帧指定关节</h2><div id="jointButtons"></div><p class="muted">← / → 切帧。左右按运动员自身判断。肩标上臂与躯干连接处的关节中心，肘标上臂与前臂连接中心，不标衣物边缘或肘尖。</p>
+ <h2>2 · 点击位置或标记看不清</h2><div class="row"><button data-state="occluded">遮挡</button><button data-state="out_of_frame">出画</button><button data-state="uncertain">不确定</button><button id="clear">清除此点</button></div>
+ <label>定位不确定半径 <input id="radius" type="number" min="0" step="1" placeholder="可空"> 源图像像素</label><p class="muted">看不清时不要猜测位置。只显示你填写的标注，无模型答案。</p>
+ <label>动作阶段 <select id="phase"><option value="uncertain">未确定</option><option value="preparation">准备</option><option value="backswing">引拍</option><option value="acceleration">加速挥拍</option><option value="contact">击球附近</option><option value="followthrough">随挥</option></select></label><textarea id="note" placeholder="遮挡、两手接近等备注" aria-label="备注"></textarea></div>
+ <div class="panel"><h2>3 · 保存与导出</h2><div id="progress" class="status"></div><label>复核者姓名<input id="reviewer" type="text" autocomplete="name" placeholder="填写实际复核者"></label>
+ <label>本次身份 <select id="reviewerKind"><option value="general">普通人工标注</option><option value="coach">教练复核（本人声明）</option></select></label>
+ <label>教学经历或资质（选填）<input id="qualification" type="text" placeholder="本人填写，系统不核验资质"></label>
+ <label><input id="attest" type="checkbox"> 这些标注由我依据原图复核；无法定位的点已标为遮挡、出画或不确定。</label>
+ <div class="row"><button id="draft">导出草稿</button><button id="complete" class="primary">导出已复核标注</button></div><label>导入已有标注 <input id="import" type="file" accept="application/json,.json"></label><div id="saveStatus"></div><p class="muted">请定期导出。浏览器本地备份不代替文件保存；未完成标注不能进入精度评价。</p></div>
+ <div class="panel"><h2>样本说明</h2><p id="conditions"></p><p id="packetNotice" class="muted">所有结果仍待人工核验。不同动作类型应单独评估。</p></div>
+</aside></main>
+<script>
+const packet=__PACKET_DATA__;
+const template=packet.template;
+let state=structuredClone(template),index=0,joint='11',sourceImage=new Image(),loadToken=0,imageReady=false;
+const names={'11':'左肩','12':'右肩','13':'左肘','14':'右肘','15':'左腕','16':'右腕'};
+const statuses={unreviewed:'待标',visible:'已定位',occluded:'遮挡',out_of_frame:'出画',uncertain:'不确定'};
+const $=id=>document.getElementById(id), canvas=$('canvas'),ctx=canvas.getContext('2d');
+const key='motion-review:'+template.dataset_sha256+':'+template.packet_id;
+$('packetTitle').textContent=packet.title||'独立样本 · 人工复核';
+$('packetCount').textContent=`${template.frames.length} 帧 / 每帧只检查指定关节 / 待人工确认`;
+document.title=$('packetTitle').textContent;
+$('packetNotice').textContent=packet.notice||'所有结果仍待人工核验。不同动作类型应单独评估。';
+function compatible(data){
+ if(data.schema!==template.schema||data.packet_id!==template.packet_id||data.dataset_sha256!==template.dataset_sha256||!Array.isArray(data.frames)||data.frames.length!==template.frames.length)throw Error('标注文件与当前复核包不匹配');
+ for(let i=0;i<data.frames.length;i++){
+  let r=data.frames[i],e=template.frames[i];
+  for(let k of ['key','clip_id','frame_index','t','source_sha256','image_sha256','width','height','target_joint','group_id'])if(r[k]!==e[k])throw Error('样本身份或图像信息已改变');
+  if(!r.joints||Object.keys(r.joints).sort().join()!==Object.keys(e.joints).sort().join())throw Error('关节列表不完整');
+  for(let v of Object.values(r.joints)){
+   if(!Object.hasOwn(statuses,v.status))throw Error('未知关节状态');
+   if(v.status==='visible'){
+    if(!Array.isArray(v.xy)||v.xy.length!==2||!v.xy.every(Number.isFinite)||v.xy[0]<0||v.xy[0]>=e.width||v.xy[1]<0||v.xy[1]>=e.height)throw Error('坐标超出原图');
+    if(v.uncertainty_px!==null&&(!Number.isFinite(v.uncertainty_px)||v.uncertainty_px<0))throw Error('定位半径无效');
+   }else if(v.xy!==null||v.uncertainty_px!==null)throw Error('不可见关节含猜测坐标');
+  }
+ }
+ if(!data.reviewer||typeof data.reviewer.name!=='string')throw Error('复核者信息无效');
+ // Copy only annotations into trusted raw-image metadata; never import image/video URLs.
+ if(data.reviewer.kind!==undefined&&!['general','coach'].includes(data.reviewer.kind))throw Error('复核者身份无效');
+ let clean=structuredClone(template);clean.reviewer={name:data.reviewer.name,reviewed_at:'',kind:data.reviewer.kind||'general',qualification:String(data.reviewer.qualification||''),qualification_verified:false};
+ clean.frames.forEach((r,i)=>{r.joints=structuredClone(data.frames[i].joints);r.phase=data.frames[i].phase||'uncertain';r.note=String(data.frames[i].note||'');});
+ return clean;
+}
+try{let saved=localStorage.getItem(key);if(saved)state=compatible(JSON.parse(saved));}catch(e){$('saveStatus').textContent='未恢复本地备份：'+e.message;}
+for(const clip of packet.clips){let o=document.createElement('option');o.value=clip.id;o.textContent=clip.id+' · '+clip.fps+' fps';$('clipSelect').append(o);}
+for(const [j,label] of Object.entries(names)){let b=document.createElement('button');b.dataset.joint=j;b.onclick=()=>{joint=j;renderControls();draw();};$('jointButtons').append(b);}
+function current(){return state.frames[index];}
+function clip(){return packet.clips.find(c=>c.id===current().clip_id);}
+function rect(){const r=current();return $('view').value==='full'?[0,0,r.width,r.height]:clip().roi.map((v,i)=>v*(i%2?r.height:r.width));}
+function pointFromClient(x,y){let box=canvas.getBoundingClientRect(),[x0,y0,x1,y1]=rect();return [x0+(x-box.left)/box.width*(x1-x0),y0+(y-box.top)/box.height*(y1-y0)];}
+function save(){state.status='DRAFT';state.human_attestation=false;state.reviewer.reviewed_at='';$('attest').checked=false;try{localStorage.setItem(key,JSON.stringify(state));$('saveStatus').textContent='已存当前浏览器；建议同时导出文件。';}catch(e){$('saveStatus').textContent='本地备份失败，请导出文件：'+e.message;}renderControls();}
+function draw(){if(!imageReady)return;let [x0,y0,x1,y1]=rect(),w=x1-x0,h=y1-y0;canvas.width=960;canvas.height=Math.round(960*h/w);ctx.drawImage(sourceImage,x0,y0,w,h,0,0,canvas.width,canvas.height);
+ for(let [j,v]of Object.entries(current().joints)){if(v.status!=='visible')continue;let x=(v.xy[0]-x0)/w*canvas.width,y=(v.xy[1]-y0)/h*canvas.height;ctx.beginPath();ctx.arc(x,y,j===joint?6:4,0,Math.PI*2);ctx.fillStyle=j===joint?'#ffcc3e':'#20e4cd';ctx.fill();ctx.strokeStyle='#16313b';ctx.lineWidth=2;ctx.stroke();ctx.font='bold 15px sans-serif';ctx.fillStyle='#fff';ctx.strokeText(names[j],x+9,y-5);ctx.fillText(names[j],x+9,y-5);}
+}
+function renderControls(){let r=current(),done=state.frames.reduce((n,f)=>n+Object.values(f.joints).filter(v=>v.status!=='unreviewed').length,0);$('progress').textContent=`已处理 ${done} / ${state.frames.length} 个关节 · ${state.frames.length} 帧`;
+ for(let b of $('jointButtons').children){let j=b.dataset.joint;b.hidden=j!==r.target_joint;if(b.hidden)continue;b.textContent=`${names[j]} · ${statuses[r.joints[j].status]}`;b.classList.toggle('active',j===joint);}
+ let p=r.joints[joint];$('radius').value=p.uncertainty_px??'';$('radius').disabled=p.status!=='visible';$('coordinates').textContent=p.xy?`${names[joint]}：(${p.xy[0].toFixed(1)}, ${p.xy[1].toFixed(1)}) px`:`当前：${names[joint]} · ${statuses[p.status]}`;
+ $('frameInfo').textContent=`${index+1}/${state.frames.length} · 原片帧 ${r.frame_index} · 片段 ${r.t.toFixed(4)} s · 来源 ${(clip().source_start+r.t).toFixed(4)} s`;
+ $('prev').disabled=index===0;$('next').disabled=index===state.frames.length-1;
+}
+function renderContext(){let r=current(),box=$('contextFrames');if(box.dataset.group===r.group_id)return;box.replaceChildren();box.dataset.group=r.group_id;
+ for(const f of packet.context.filter(f=>f.group_id===r.group_id)){let a=document.createElement('a');a.href=f.image;a.target='_blank';a.rel='noreferrer';let im=document.createElement('img');im.src=f.image;im.loading='lazy';im.alt=`原图第 ${f.frame_index} 帧`;im.style.width='100%';let label=document.createElement('div');label.textContent=`第 ${f.frame_index} 帧 · ${f.is_target?'待复核范围':'仅参考'}`;a.append(im,label);box.append(a);}}
+function show(){let r=current(),c=clip(),token=++loadToken;joint=r.target_joint;$('groupSelect').value=r.group_id;imageReady=false;ctx.clearRect(0,0,canvas.width,canvas.height);$('loading').hidden=false;$('hint').textContent='';$('clipSelect').value=c.id;$('conditions').textContent=c.conditions;$('source').href=c.url;$('phase').value=r.phase;$('note').value=r.note;renderContext();
+ if($('video').getAttribute('src')!==c.video)$('video').src=c.video;
+ let im=new Image();im.onload=()=>{if(token!==loadToken)return;sourceImage=im;imageReady=true;$('loading').hidden=true;draw();};im.onerror=()=>{if(token!==loadToken)return;$('loading').hidden=true;$('hint').textContent='原图无法读取，请保持整个复核包目录完整。';};im.src=r.image;renderControls();}
+canvas.addEventListener('click',e=>{if(!imageReady)return;let xy=pointFromClient(e.clientX,e.clientY),r=current();if(xy[0]<0||xy[0]>=r.width||xy[1]<0||xy[1]>=r.height)return;r.joints[joint]={status:'visible',xy:xy.map((v,i)=>Math.min((i?r.height:r.width)-.01,Math.round(v*100)/100)),uncertainty_px:null};save();draw();});
+document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>{current().joints[joint]={status:b.dataset.state,xy:null,uncertainty_px:null};save();draw();});
+$('clear').onclick=()=>{current().joints[joint]={status:'unreviewed',xy:null,uncertainty_px:null};save();draw();};
+$('radius').onchange=()=>{let value=$('radius').value;let n=value===''?null:Number(value);if(n!==null&&(!Number.isFinite(n)||n<0)){$('hint').textContent='半径必须为空或非负数';return;}current().joints[joint].uncertainty_px=n;save();};
+$('phase').onchange=()=>{current().phase=$('phase').value;save();};$('note').oninput=()=>{current().note=$('note').value;save();};
+$('reviewer').value=state.reviewer.name;$('reviewer').oninput=()=>{state.reviewer.name=$('reviewer').value;save();};
+$('reviewerKind').value=state.reviewer.kind||'general';$('qualification').value=state.reviewer.qualification||'';
+function saveProfile(){state.reviewer.kind=$('reviewerKind').value;state.reviewer.qualification=$('qualification').value;state.reviewer.qualification_verified=false;save();}
+$('reviewerKind').onchange=saveProfile;$('qualification').oninput=saveProfile;
+$('view').onchange=draw;$('clipSelect').onchange=()=>{index=state.frames.findIndex(r=>r.clip_id===$('clipSelect').value);show();};
+function move(d){index=Math.max(0,Math.min(state.frames.length-1,index+d));show();}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('nextBlank').onclick=()=>{for(let n=1;n<=state.frames.length;n++){let i=(index+n)%state.frames.length;if(Object.values(state.frames[i].joints).some(v=>v.status==='unreviewed')){index=i;joint=state.frames[i].target_joint;show();return;}}$('hint').textContent='所有关节都已处理，可以核对并导出。';};
+for(const g of packet.groups){const o=document.createElement('option');o.value=g.id;o.textContent=g.title;$('groupSelect').append(o);}
+$('groupSelect').onchange=()=>{index=state.frames.findIndex(f=>f.group_id===$('groupSelect').value);show();};
+$('speed').onchange=()=>{$('video').playbackRate=Number($('speed').value);};
+$('seek').onclick=()=>{$('video').pause();$('video').currentTime=current().t;};
+document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowLeft'){e.preventDefault();move(-1);}if(e.key==='ArrowRight'){e.preventDefault();move(1);}});
+function download(complete){let out=structuredClone(state);out.reviewer.kind=$('reviewerKind').value;out.reviewer.qualification=$('qualification').value;out.reviewer.qualification_verified=false;if(complete){if(!out.reviewer.name.trim()){$('hint').textContent='请填写实际复核者姓名。';return;}if(!$('attest').checked){$('hint').textContent='请由实际复核者确认人工标注声明。';return;}if(out.frames.some(r=>Object.values(r.joints).some(v=>v.status==='unreviewed'))){$('hint').textContent='仍有待标关节；可以先导出草稿。';return;}out.status='HUMAN_REVIEWED';out.human_attestation=true;out.reviewer.reviewed_at=new Date().toISOString();}
+ let url=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=url;a.download=template.packet_id+(complete?'-human-reviewed':'-draft')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('hint').textContent=complete?'已导出人工复核标注。后续由评估脚本校验并比较。':'已导出草稿。';}
+$('draft').onclick=()=>download(false);$('complete').onclick=()=>download(true);
+$('import').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;const incoming=compatible(JSON.parse(await f.text()));if(state.frames.some(r=>Object.values(r.joints).some(v=>v.status!=='unreviewed'))&&!confirm('导入将替换当前标注；如有未导出的工作，请取消并先导出。'))return;state=incoming;$('reviewer').value=state.reviewer.name;$('reviewerKind').value=state.reviewer.kind;$('qualification').value=state.reviewer.qualification;save();show();$('hint').textContent='已导入；再次导出已复核标注时需重新确认。';}catch(err){$('hint').textContent='导入失败：'+err.message;}e.target.value='';};
+show();
+</script></html>

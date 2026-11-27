@@ -1,0 +1,33 @@
+{
+  "schema": "motion-ai-visual-triage-v1",
+  "dataset_sha256": "9872195585f2c3c8935efa2b3172d451399a485a9c9a5109b7735beb52322376",
+  "reviewer_type": "AI",
+  "reviewer": "Codex visual review",
+  "status": "AI_TRIAGED_NOT_HUMAN_LABELLED",
+  "human_attestation": false,
+  "method": "AI inspected all 126 queued raw frames on 15 cropped contact sheets, then examined selected raw close-ups and baseline/candidate overlays. Qualitative triage only; no anatomical pixel labels or independent accuracy ground truth produced.",
+  "bias_notice": "Raw contact sheets were inspected before overlays in this pass, but the AI knew the prior aggregate results and has worked on the algorithms. This is not an independent blinded expert review.",
+  "criteria": "validation/ai-review-criteria.json",
+  "coach_review": {"status": "PENDING", "name": null, "qualification": null, "qualification_verified": false, "reviewed_at": null, "opinion": null},
+  "groups": [
+    {"clip_id":"exercises-60","range":[0,15],"phase":"准备候选","priority":"normal","rules":["R1","R2"],"observation":"可见持拍手和近侧手臂；侧身使远侧肩部部分被躯干遮挡。双肩中心不能用衣服轮廓直接代替。","next_check":"可先确认近侧肘腕；远侧肩按可见性单独处理。"},
+    {"clip_id":"exercises-60","range":[30,61],"phase":"抬臂引拍候选","priority":"normal","rules":["R2","R3"],"observation":"非持拍臂逐渐抬起，持拍臂后引；可辨认动作顺序，尚无实球接触证据。","next_check":"核对自身左右、持拍手、肩肘连接；不要由准备姿态评价最终击球质量。"},
+    {"clip_id":"exercises-60","range":[76,103],"phase":"引拍至加速前段候选","priority":"high","rules":["R1","R3","R6"],"observation":"标题进入抬臂附近，部分手臂细节受覆盖；持拍臂后引后开始前上方运动。接触时刻未确认。","next_check":"先看完整源图区分裁图边界与源图出画，再逐点标记标题覆盖和可见性。"},
+    {"clip_id":"exercises-60","range":[104,115],"phase":"快速前挥／击球附近候选","priority":"high","rules":["R1","R2","R3","R6"],"observation":"持拍肘腕明显拖影；前臂上举过程中与标题区域相交。110–115 帧附近不能仅按骨架或腕最高点确定实球接触。","next_check":"重点核对 109–111 帧肘修正及 108/112 帧边界；标题下的腕点不猜填。"},
+    {"clip_id":"exercises-60","range":[116,126],"phase":"随挥候选","priority":"high","rules":["R1","R2","R4"],"observation":"持拍臂前下方挥动，前臂及手有拖影；躯干转动改变手臂投影。另一只手靠近上胸，需沿各自前臂保持身份。","next_check":"核对 114–122 帧第二段肘修正和 113/123 边界；区分投影改变、定位偏差和真实动作。"},
+    {"clip_id":"exercises-60","range":[137,167],"phase":"恢复候选","priority":"normal","rules":["R2","R5"],"observation":"恢复站姿时双手靠近腹部，远侧臂部分被躯干遮挡；较晚画面持拍手再次伸出。","next_check":"双手靠近不自动判身份交换；按当帧可见性确认。"},
+    {"clip_id":"famly-50","range":[0,43],"phase":"准备与调整候选","priority":"high","rules":["R1","R2"],"observation":"目标人物小且靠近源图右缘，衣袖、肘、腕轮廓分辨率有限；开头身体部分靠画外。","next_check":"可见性优先；不能将小人物仍有高置信预测当作精定位成功。"},
+    {"clip_id":"famly-50","range":[58,90],"phase":"引拍候选","priority":"high","rules":["R1","R2","R3"],"observation":"非持拍臂伸向前上方，持拍臂后引并接近右边缘；82–90 帧的部分持拍臂轮廓被源图右缘截断。","next_check":"被截断部分保留出画／不确定；不按人体长度补出画坐标。"},
+    {"clip_id":"famly-50","range":[91,99],"phase":"快速前挥／击球附近候选","priority":"high","rules":["R1","R3","R6"],"observation":"持拍臂由右后方向上前方运动，手和球拍拖影明显；小人物像素不足以精确判实球接触。","next_check":"把这段作为低分辨率失效窗口；不评价力量、肘关节真实伸展角或球速。"},
+    {"clip_id":"famly-50","range":[100,112],"phase":"随挥候选","priority":"high","rules":["R1","R2","R4"],"observation":"手臂向前下方随挥；4 个肘修正帧位于这一阶段。原图轮廓偏软，原版与修正版的微小位置差无法据此可靠判优。","next_check":"复核 101–104 帧及 100/105 边界；不能把 4 帧发生修正写成 4 帧已经改善。"},
+    {"clip_id":"famly-50","range":[116,159],"phase":"恢复候选","priority":"high","rules":["R1","R2"],"observation":"恢复动作可辨认，但人物仍小，局部肘腕中心不清晰；右缘附近仍可能裁到肢体。","next_check":"此素材适合检验质量提示与拒绝策略，不适合充当高精度骨架真值。"},
+    {"clip_id":"shuttle-60","range":[0,38],"phase":"晚点防守演示准备候选","priority":"scope","rules":["R2","R7"],"observation":"跨步同时持拍手在头脸附近准备，未呈现常规高点头顶高远球的完整准备轨迹；画面整体较清楚，肩中心仍受衣物影响。","next_check":"保留为不同动作范围的压力样本，先确认演示性质和播放速度。"},
+    {"clip_id":"shuttle-60","range":[39,60],"phase":"较低位置前挥候选","priority":"scope","rules":["R3","R4","R6","R7"],"observation":"持拍肘保持较低位置，前臂和球拍逐渐前转；看不见明确的球拍—球接触。不能据此诊断高远球击球点偏低或发力错误。","next_check":"不纳入标准头顶高远球的击球点合格率；可检查肢体身份和模型稳定性。"},
+    {"clip_id":"shuttle-60","range":[69,95],"phase":"随挥与恢复候选","priority":"scope","rules":["R2","R5","R7"],"observation":"持拍手跨至身前后恢复；双臂投影在躯干前较接近。原版和候选没有坐标差异。","next_check":"无修正不等于原始定位准确，也不能作为腕点修复有效的正例。"}
+  ],
+  "overlay_findings": [
+    {"clip_id":"exercises-60","inspected_frames":[109,110,111,114,116,118,120,122],"finding":"图中肩腕点前后重合；肘点变化较小。快速前挥处有拖影和标题覆盖，不能据这些叠图确认精确改善。后续必须对可见帧先独立定点，再比较误差。","verdict":"UNRESOLVED"},
+    {"clip_id":"famly-50","inspected_frames":[100,101,102,103,104,105],"finding":"4 个随挥修正帧及两端邻帧均已查看。原版和候选点接近，原图像素与拖影不足以支持可靠的逐点胜负判断。","verdict":"UNRESOLVED"}
+  ],
+  "decision": "KEEP_OFFLINE_RESEARCH; no human accuracy benchmark, technique pass/fail or default integration approval"
+}
