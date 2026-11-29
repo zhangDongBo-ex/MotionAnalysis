@@ -56,3 +56,79 @@ def test_tampered_artifact_fails_closed(tmp_path, monkeypatch):
     (directory / 'receipt.json').write_text(json.dumps({'assets': {'manifest.json': hashlib.sha256(b'expected').hexdigest()}}))
     (directory / 'manifest.json').write_text('{}')
     assert TestClient(app).get('/api/experiments/elbow-v5').status_code == 409
+
+
+@pytest.fixture
+def rebuilt_packet(tmp_path, monkeypatch):
+    monkeypatch.setattr(preview, 'ROOT', tmp_path)
+    directory = tmp_path / preview.REBUILT
+    directory.mkdir(parents=True)
+    video = b'local rebuilt video bytes'
+    video_hash = hashlib.sha256(video).hexdigest()
+    (directory / 'video.mp4').write_bytes(video)
+    manifest = {'schema': 'motion-rebuilt-elbow-v5-v1', 'video_sha256': video_hash}
+    run = {'status': 'COMPLETED_PENDING_HUMAN_REVIEW'}
+    (directory / 'manifest.json').write_text(json.dumps(manifest))
+    (directory / 'run.json').write_text(json.dumps(run))
+    data = {
+        'id': 'elbow-v5-rebuilt', 'provenance': {'kind': 'rebuilt'},
+        'video': {'frame_count': 1}, 'frames': [{'index': 0}], 'references': [],
+        'measurement_approved': False, 'production_promoted': False,
+        'source_sha256': video_hash,
+        'run_sha256': hashlib.sha256((directory / 'run.json').read_bytes()).hexdigest(),
+    }
+    (directory / 'preview.json').write_text(json.dumps(data))
+    receipt = {'assets': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                           for p in directory.iterdir()}}
+    (directory / 'receipt.json').write_text(json.dumps(receipt))
+    return directory, data
+
+
+def test_rebuilt_preview_fallback_and_video_range(rebuilt_packet, monkeypatch):
+    from backend import store
+
+    def no_write(*args, **kwargs):
+        pytest.fail('Preview must remain read-only')
+
+    monkeypatch.setattr(store, 'save_session', no_write)
+    monkeypatch.setattr(store, 'create_job', no_write)
+    _, data = rebuilt_packet
+    client = TestClient(app)
+    response = client.get('/api/experiments/elbow-v5')
+    assert response.status_code == 200
+    from backend.experiment_summary import build_summary
+    assert response.json() == {**data, 'summary': build_summary(data)}
+    media = client.get('/api/experiments/elbow-v5/media', headers={'Range': 'bytes=0-4'})
+    assert media.status_code == 206 and media.content == b'local'
+
+
+@pytest.mark.parametrize('name', ['preview.json', 'manifest.json', 'run.json'])
+def test_rebuilt_tampered_metadata_is_rejected(rebuilt_packet, name):
+    directory, _ = rebuilt_packet
+    (directory / name).write_text('{}')
+    client = TestClient(app)
+    assert client.get('/api/experiments/elbow-v5').status_code == 409
+    assert client.get('/api/experiments/elbow-v5/media').status_code == 409
+
+
+def test_rebuilt_tampered_video_is_rejected(rebuilt_packet):
+    directory, _ = rebuilt_packet
+    (directory / 'video.mp4').write_bytes(b'other video')
+    assert TestClient(app).get('/api/experiments/elbow-v5/media').status_code == 409
+
+
+def test_frozen_receipt_takes_precedence_over_rebuilt_data(rebuilt_packet):
+    directory = preview.ROOT / preview.V5
+    directory.mkdir(parents=True)
+    (directory / 'receipt.json').write_text('{}')
+    assert TestClient(app).get('/api/experiments/elbow-v5').status_code == 409
+
+
+def test_rebuilt_results_cannot_claim_measurement_approval(rebuilt_packet):
+    directory, data = rebuilt_packet
+    data['measurement_approved'] = True
+    (directory / 'preview.json').write_text(json.dumps(data))
+    receipt = json.loads((directory / 'receipt.json').read_text())
+    receipt['assets']['preview.json'] = hashlib.sha256((directory / 'preview.json').read_bytes()).hexdigest()
+    (directory / 'receipt.json').write_text(json.dumps(receipt))
+    assert TestClient(app).get('/api/experiments/elbow-v5').status_code == 409

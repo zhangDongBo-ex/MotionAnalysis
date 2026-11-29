@@ -17,6 +17,7 @@ from starlette.concurrency import run_in_threadpool
 
 from . import store
 from .experiment_preview import router as experiment_router
+from .arm_validation import router as arm_validation_router
 
 pool = None
 write_lock = asyncio.Lock()
@@ -36,6 +37,7 @@ async def lifespan(app):
 
 app = FastAPI(title='MotionAnalysis', lifespan=lifespan)
 app.include_router(experiment_router)
+app.include_router(arm_validation_router)
 
 
 class Clip(BaseModel):

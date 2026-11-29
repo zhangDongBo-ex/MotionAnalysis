@@ -4,6 +4,29 @@ import {runInContext,createContext} from 'node:vm';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 
+function mockPacket(){
+  const groups=[
+    {id:'test-shoulder',title:'Test shoulder',joint:'11',start:10,count:5},
+    {id:'test-elbow',title:'Test elbow',joint:'14',start:153,count:15},
+  ];
+  return {
+    title:'UNIT TEST ONLY',groups,
+    clips:[{id:'test-clip',fps:30,source_start:0,roi:[.275,.15,.625,.8],
+      video:'mock.mp4',url:'',conditions:'Synthetic test data'}],
+    template:{schema:'motion-target-joint-human-review-v1',packet_id:'unit-test',
+      dataset_sha256:'0'.repeat(64),status:'DRAFT',human_attestation:false,
+      reviewer:{name:'',reviewed_at:'',kind:'general',qualification:'',qualification_verified:false},
+      frames:groups.flatMap(group=>Array.from({length:group.count},(_,offset)=>({
+        key:`${group.id}/${offset}`,clip_id:'test-clip',frame_index:group.start+offset,
+        t:(group.start+offset)/30,image:'mock.png',width:2000,height:1000,
+        source_sha256:'1'.repeat(64),image_sha256:'2'.repeat(64),
+        target_joint:group.joint,group_id:group.id,phase:'uncertain',note:'',
+        joints:{[group.joint]:{status:'unreviewed',xy:null,uncertainty_px:null}},
+      }))),
+    },
+  };
+}
+
 function setup(){
   class Element {
     children:any[]=[];dataset:any={};value='';textContent='';hidden=false;disabled=false;checked=false;width=960;height=540;
@@ -21,7 +44,9 @@ function setup(){
     Image:class {onload:any;set src(_v:any){this.onload?.();}},localStorage:{getItem(){return null;},setItem(){}},
     document:{getElementById:get,createElement:()=>new Element(),querySelectorAll:()=>states,addEventListener(){}},
   });
-  const page=readFileSync(new URL('../data/qa/joint-availability-v7-2/target-human-review-20/index.html',import.meta.url),'utf8');
+  // Render the tracked template in memory; a fresh clone has no local review packet.
+  const page=readFileSync(new URL('../scripts/target_joint_review.html',import.meta.url),'utf8')
+    .replace('__PACKET_DATA__',JSON.stringify(mockPacket()));
   runInContext(page.match(/<script>([\s\S]*)<\/script>/)![1],context);
   return {context,get,captured,run:(s:string)=>runInContext(s,context)};
 }
@@ -29,7 +54,7 @@ function setup(){
 test('single target, group navigation, canvas mapping, next blank and invalid imports',()=>{
   const h=setup();assert.match(h.get('progress').textContent,/0 \/ 20/);
   assert.equal(h.get('jointButtons').children.filter((b:any)=>!b.hidden).length,1);
-  h.get('groupSelect').value='anazo-elbow';h.get('groupSelect').onchange();
+  h.get('groupSelect').value='test-elbow';h.get('groupSelect').onchange();
   assert.equal(h.run('current().frame_index'),153);assert.equal(h.run('joint'),'14');
   h.get('canvas').handlers.click({clientX:480,clientY:300});
   assert.equal(h.run('current().joints["14"].status'),'visible');

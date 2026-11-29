@@ -7,11 +7,45 @@ export type ExperimentFrame = {
   review_valid: boolean; reasons: string[]; segment_id: number | null;
   measurement_approved: false; elbow: null; wrist_height: null;
 }
-export type HumanReference = { index: number; xy: number[]; group: string; distance_px: Record<Variant, number> }
+export type ReferenceKind = 'ai' | 'draft' | 'human'
+export type ExperimentReference = {
+  index: number; xy: number[]; group: string; distance_px: Record<Variant, number | null>;
+  kind?: ReferenceKind; uncertainty_px?: number; note?: string;
+}
+export type AnnotationPoint = {
+  index: number; t: number; source_t: number; image_url: string;
+  status: 'unreviewed' | 'visible' | 'occluded' | 'uncertain';
+  xy: number[] | null; uncertainty_px: number | null; note: string; confirmed: boolean;
+}
+export type AnnotationState = {
+  source_sha256: string; run_sha256: string; revision: string; width: number; height: number;
+  joint_name: string; kind: ReferenceKind; reviewer: string; human_attestation: boolean; frames: AnnotationPoint[];
+}
+export type ExperimentSummaryData = {
+  schema: string; experiment_id: string; source_sha256: string; run_sha256: string;
+  reference_revision: string | null; reviewed_at: string | null;
+  annotations: { kind: ReferenceKind; total: number; visible: number; confirmed: number; reviewer: string };
+  video: VideoInfo; frame_count: number; reference_count: number; change_tolerance_px: number;
+  variants: Record<Variant, {
+    sample_count: number; mean_px: number | null; median_px: number | null; max_px: number | null;
+    max_frame: number | null; available_frames: number; unavailable_frames: number;
+    uncertainty_sample_count: number; within_uncertainty_count: number;
+    comparison: null | { paired_count: number; mean_gain_px: number | null;
+      closer_frames: number[]; further_frames: number[]; unchanged_frames: number[] };
+  }>;
+  frames: { index: number; t: number; source_t: number; xy: number[]; uncertainty_px: number | null;
+    distance_px: Record<Variant, number | null>; gain_px: Record<'v4' | 'v5', number | null> }[];
+  unavailable_ranges: { first: number; last: number; start: number; end: number; reasons: string[] }[];
+  measurement_approved: false; production_promoted: false;
+}
 export type Experiment = {
   id: string; name: string; video: VideoInfo; media_url: string; frames: ExperimentFrame[];
-  references: HumanReference[]; measurement_approved: false; production_promoted: false;
+  references: ExperimentReference[]; measurement_approved: false; production_promoted: false;
   source_sha256: string; run_sha256: string;
+  provenance?: { kind: 'rebuilt'; created_at: string; source_url: string };
+  keyframes?: { index: number; label: string }[];
+  annotations?: { kind: ReferenceKind; total: number; visible: number; confirmed: number; reviewer: string };
+  summary?: ExperimentSummaryData;
 }
 const reasons: Record<string, string> = {
   overexposed: '画面闪白 / 过曝', recovery_unconfirmed: '尚未连续确认骨架关联恢复',

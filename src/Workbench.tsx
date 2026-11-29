@@ -76,7 +76,7 @@ export default function Workbench({ state: s, refs: r, actions: a }: Props) {
 
     <header className="app-header">
       <a href="/" className="wordmark" aria-label="MotionAnalysis 首页"><span className="brand-glyph"><i /><i /><i /></span>MotionAnalysis</a>
-      <button onClick={a.openExperiment} title="打开已验证样本的原始 / V4 / V5 对比">实验复盘</button>
+      <button onClick={a.openExperiment} title="打开本地实验的原始 / V4 / V5 对比">实验复盘</button>
       <span className="header-divider" />
       <div className="document-title"><span>正手高远球</span><span className="document-file" title={session?.video.name}>{session?.video.name || '未打开训练视频'}</span>{s.dirty && <span className="unsaved" title="有未保存的修改" />}</div>
       <div className="header-actions"><button aria-label="导入视频" title="导入视频" disabled={!!s.busy} onClick={importTrain}><Plus size={16} /><span>导入视频</span></button><button aria-label="保存复盘" disabled={!session || !!s.busy} onClick={() => void a.saveAction()} title="保存复盘 Ctrl+S"><Save size={15} /><span>保存</span></button><button aria-label="导出数据" title="导出数据" disabled={!session || active} onClick={a.exportReport}><ArrowDownToLine size={15} /><span>导出数据</span></button><button className="icon-button" aria-label="使用帮助" onClick={() => a.setGuide(true)}><CircleHelp size={17} /></button></div>
